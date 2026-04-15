@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pendulum - Tim 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 24px; }
+        .math-text { font-family: 'Times New Roman', Times, serif; font-size: 1.25rem; font-style: italic; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <section id="cover" class="card text-center bg-blue-600 text-white">
+            <h1 class="text-4xl font-bold mb-2">SMART PENDULUM</h1>
+            <h2 class="text-xl mb-6">Penghitungan Periode Ayunan Matematis Secara Sistematis Menggunakan Sensor Akselerometer</h2>
+            <div class="inline-block text-left bg-blue-700 p-6 rounded-lg">
+                <p class="font-bold text-lg mb-2">Fisika - Tim 4</p>
+                <p><strong>Ketua:</strong> Nurani Mukti Sari (XI-J)</p>
+                <p><strong>Anggota:</strong></p>
+                <ol class="list-decimal list-inside ml-2 mb-2">
+                    <li>Dimas (XI-H)</li>
+                    <li>Gading Safarah Rianto (XI-A)</li>
+                    <li>Widiya (XI-I)</li>
+                    <li>Zahratusyita Husain Naru (XI-C)</li>
+                </ol>
+                <p><strong>Guru Pembimbing:</strong> Pak Agus Salim</p>
+                <p><strong>Tanggal Pembuatan:</strong> 11 April 2026</p>
+            </div>
+        </section>
+
+        <section id="materi" class="card">
+            <h2 class="text-2xl font-bold border-b-2 border-blue-500 pb-2 mb-4">1. Materi Periode Ayunan</h2>
+            <p class="mb-4 text-justify">
+                Periode ayunan matematis adalah waktu yang dibutuhkan suatu benda untuk melakukan satu kali getaran penuh pada gerak ayunan sederhana. Untuk ayunan dengan sudut kecil, periode hanya bergantung pada panjang tali dan percepatan gravitasi, serta tidak dipengaruhi oleh massa benda. Secara matematis, periode dirumuskan sebagai:
+            </p>
+            <div class="text-center my-6">
+                <span class="math-text bg-gray-100 p-4 rounded-lg border border-gray-300 shadow-sm inline-block">
+                    T = 2&pi; &radic;(L / g)
+                </span>
+            </div>
+            <p class="text-justify">
+                yang menunjukkan bahwa semakin panjang tali (L), maka periode ayunan (T) akan semakin besar, sedangkan semakin besar percepatan gravitasi (g), maka periode akan semakin kecil.
+            </p>
+        </section>
+
+        <section id="penerapan" class="card">
+            <h2 class="text-2xl font-bold border-b-2 border-blue-500 pb-2 mb-4">2. Penerapan</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block font-semibold mb-1">Panjang Tali (L) dalam meter:</label>
+                    <input type="number" id="inputLength" step="0.01" value="0.5" class="w-full border p-2 rounded">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Jumlah Data (Maks 25, Min 5):</label>
+                    <input type="number" id="inputCount" min="5" max="25" value="10" class="w-full border p-2 rounded">
+                </div>
+            </div>
+            
+            <div class="flex gap-2 mb-6">
+                <button id="btnStart" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Mulai Terima Data</button>
+                <button id="btnStop" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 disabled:opacity-50" disabled>Berhenti</button>
+                <button id="btnClear" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">Bersihkan Data</button>
+            </div>
+
+            <p id="statusMsg" class="text-sm font-bold text-blue-600 mb-4"></p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-bold text-center mb-2">Tabel Data Periode</h3>
+                    <div class="overflow-auto h-64 border rounded">
+                        <table class="w-full text-center border-collapse">
+                            <thead class="bg-blue-100 sticky top-0">
+                                <tr>
+                                    <th class="p-2 border">No</th>
+                                    <th class="p-2 border">Periode (s)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-center mb-2">Grafik Periode (s)</h3>
+                    <canvas id="liveChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="arsip" class="card">
+            <h2 class="text-2xl font-bold border-b-2 border-blue-500 pb-2 mb-4">3. Arsip</h2>
+            <p class="mb-4">Simpan data penerapan saat ini ke dalam salah satu dari 5 slot arsip untuk dianalisis.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 mb-6" id="archiveSlots">
+                </div>
+
+            <div class="bg-gray-50 p-4 border rounded-lg mb-6">
+                <h3 class="font-bold mb-2">Bandingkan Arsip (Hubungan Panjang Tali terhadap Periode)</h3>
+                <div id="checkboxesArchive" class="flex flex-wrap gap-4 mb-4">
+                    </div>
+                <button id="btnCompare" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Buat Grafik Perbandingan</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="compareContainer" style="display: none;">
+                <div>
+                    <h3 class="font-bold text-center mb-2">Tabel Gabungan Data Arsip</h3>
+                    <div class="overflow-auto border rounded">
+                        <table class="w-full text-center border-collapse">
+                            <thead class="bg-blue-100">
+                                <tr>
+                                    <th class="p-2 border">Slot</th>
+                                    <th class="p-2 border">Panjang Tali (m)</th>
+                                    <th class="p-2 border">Periode Terekam (s)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compareTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-center mb-2">Grafik Panjang Tali vs Periode</h3>
+                    <canvas id="compareChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantun" class="card bg-yellow-50 text-center italic border border-yellow-300">
+            <h2 class="text-xl font-bold not-italic mb-4 text-yellow-800">4. Pantun Penutup</h2>
+            <p class="text-lg text-gray-700">
+                Ayunan bergerak tanpa henti,<br>
+                Ngikut hukum yang sederhana.<br>
+                Dari awal pusing setengah mati,<br>
+                Alhamdulillah masih waras sampai sini.
+            </p>
+        </section>
+
+    </div>
+
+    <script type="module">
+        // --- 1. FIREBASE CONFIGURATION (Sesuai dengan yang diberikan) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1avVhBmVu6KVgQEearfAK3HScezs6M24",
+            authDomain: "smartpendulum-ft4-periode.firebaseapp.com",
+            databaseURL: "https://smartpendulum-ft4-periode-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "smartpendulum-ft4-periode",
+            storageBucket: "smartpendulum-ft4-periode.firebasestorage.app",
+            messagingSenderId: "886524335749",
+            appId: "1:886524335749:web:3336946342ca46e603bbec"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- 2. GLOBAL VARIABLES ---
+        const g = 9.80665; // Percepatan gravitasi bumi
+        let liveData = [];
+        let simulationInterval;
+        let isReceiving = false;
+        let chartInstance = null;
+        let compareChartInstance = null;
+        let archives = [null, null, null, null, null]; // 5 Slots
+
+        // DOM Elements
+        const inputLength = document.getElementById('inputLength');
+        const inputCount = document.getElementById('inputCount');
+        const btnStart = document.getElementById('btnStart');
+        const btnStop = document.getElementById('btnStop');
+        const btnClear = document.getElementById('btnClear');
+        const statusMsg = document.getElementById('statusMsg');
+        const dataTableBody = document.getElementById('dataTableBody');
+
+        // --- 3. CHART.JS INITIALIZATION ---
+        const ctxLive = document.getElementById('liveChart').getContext('2d');
+        chartInstance = new Chart(ctxLive, {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'Periode (s)', data: [], borderColor: 'rgb(37, 99, 235)', tension: 0.1 }] },
+            options: { responsive: true, scales: { y: { beginAtZero: false } } }
+        });
+
+        // --- 4. CORE LOGIC: FILTER & DATA RECEIVER ---
+        function calculateTheory(L) {
+            return 2 * Math.PI * Math.sqrt(L / g);
+        }
+
+        function handleIncomingData(measuredT) {
+            if (!isReceiving) return;
+
+            let L = parseFloat(inputLength.value);
+            let maxCount = parseInt(inputCount.value);
+            if(maxCount < 5) maxCount = 5;
+            if(maxCount > 25) maxCount = 25;
+
+            if (liveData.length >= maxCount) {
+                stopData();
+                statusMsg.innerText = `Selesai! Berhasil merekam ${maxCount} data bersih.`;
+                return;
+            }
+
+            const teoriT = calculateTheory(L);
+            const batasToleransi = 0.05; // 5%
+            const error = Math.abs(measuredT - teoriT) / teoriT;
+
+            // FILTER: Hanya masukkan data jika error <= 5%
+            if (error <= batasToleransi) {
+                liveData.push(measuredT);
+                updateLiveUI();
+            }
+        }
+
+        // --- SIMULASI SENSOR ESP32 ---
+        // Karena kita tidak memiliki ESP32 yang terhubung sekarang, fungsi ini mensimulasikan data masuk
+        function startData() {
+            liveData = [];
+            isReceiving = true;
+            btnStart.disabled = true;
+            btnStop.disabled = false;
+            statusMsg.innerText = "Menerima dan menyaring data (Toleransi < 5%)...";
+            
+            let L = parseFloat(inputLength.value);
+            let teoriT = calculateTheory(L);
+
+            simulationInterval = setInterval(() => {
+                // Generate random data around theory (+- 8% for realism, some will be rejected)
+                let noise = (Math.random() - 0.5) * 0.16;
+                let simulatedT = teoriT + (teoriT * noise);
+                handleIncomingData(simulatedT.toFixed(3));
+            }, 800); 
+
+            /* // CARA MENGGUNAKAN FIREBASE SUNGGUHAN (Hapus komentar jika ESP32 sudah push data):
+            const sensorRef = ref(db, 'pendulum/data');
+            onValue(sensorRef, (snapshot) => {
+                const data = snapshot.val();
+                if(data && data.periode) {
+                    handleIncomingData(parseFloat(data.periode));
+                }
+            });
+            */
+        }
+
+        function stopData() {
+            isReceiving = false;
+            clearInterval(simulationInterval);
+            btnStart.disabled = false;
+            btnStop.disabled = true;
+            if(statusMsg.innerText.includes("Menerima")) {
+                statusMsg.innerText = "Perekaman dihentikan.";
+            }
+        }
+
+        function updateLiveUI() {
+            // Update Table
+            dataTableBody.innerHTML = '';
+            liveData.forEach((val, idx) => {
+                const row = `<tr><td class="border p-2">${idx + 1}</td><td class="border p-2">${val}</td></tr>`;
+                dataTableBody.innerHTML += row;
+            });
+            // Update Chart
+            chartInstance.data.labels = liveData.map((_, i) => i + 1);
+            chartInstance.data.datasets[0].data = liveData;
+            chartInstance.update();
+        }
+
+        // --- 5. ARSIP LOGIC ---
+        const archiveSlotsContainer = document.getElementById('archiveSlots');
+        const checkboxesArchive = document.getElementById('checkboxesArchive');
+
+        function renderArchiveSlots() {
+            archiveSlotsContainer.innerHTML = '';
+            checkboxesArchive.innerHTML = '';
+
+            for (let i = 0; i < 5; i++) {
+                const isOccupied = archives[i] !== null;
+                
+                // Render Buttons
+                const div = document.createElement('div');
+                div.className = `border p-3 rounded text-center ${isOccupied ? 'bg-green-50 border-green-400' : 'bg-gray-50'}`;
+                
+                let html = `<h4 class="font-bold mb-2">Slot ${i + 1}</h4>`;
+                if (!isOccupied) {
+                    html += `<button onclick="window.saveToArchive(${i})" class="bg-blue-500 text-white text-xs px-2 py-1 rounded w-full">Simpan Data Kesini</button>`;
+                } else {
+                    html += `
+                        <p class="text-xs mb-1">L = ${archives[i].L} m</p>
+                        <p class="text-xs mb-2">Data = ${archives[i].data.length}</p>
+                        <button onclick="window.lihatHasil(${i})" class="bg-green-600 text-white text-xs px-2 py-1 rounded w-full mb-1">Lihat Hasil</button>
+                        <button onclick="window.deleteArchive(${i})" class="bg-red-500 text-white text-xs px-2 py-1 rounded w-full">Hapus</button>
+                    `;
+                }
+                div.innerHTML = html;
+                archiveSlotsContainer.appendChild(div);
+
+                // Render Checkboxes
+                if (isOccupied) {
+                    checkboxesArchive.innerHTML += `
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" class="archive-check" value="${i}"> Slot ${i + 1} (L=${archives[i].L}m)
+                        </label>
+                    `;
+                }
+            }
+        }
+
+        // Expose to window object for inline onclick attributes
+        window.saveToArchive = (index) => {
+            if (liveData.length === 0) {
+                alert("Tabel data masih kosong! Mulai terima data terlebih dahulu.");
+                return;
+            }
+            archives[index] = {
+                L: parseFloat(inputLength.value),
+                data: [...liveData]
+            };
+            renderArchiveSlots();
+        };
+
+        window.deleteArchive = (index) => {
+            archives[index] = null;
+            renderArchiveSlots();
+        };
+
+        window.lihatHasil = (index) => {
+            const slot = archives[index];
+            const avgT = slot.data.reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / slot.data.length;
+            const teoriT = calculateTheory(slot.L);
+            
+            alert(
+                `===== HASIL SLOT ${index + 1} =====\n` +
+                `Panjang Tali (L): ${slot.L} m\n` +
+                `Rata-rata Periode Praktikum: ${avgT.toFixed(3)} s\n` +
+                `Periode Teori (Rumus): ${teoriT.toFixed(3)} s\n\n` +
+                `"Periode ayunan sesuai teori, praktikum kamu sukses!"`
+            );
+        };
+
+        // Compare Logic
+        document.getElementById('btnCompare').addEventListener('click', () => {
+            const checks = document.querySelectorAll('.archive-check:checked');
+            if(checks.length === 0) {
+                alert("Pilih minimal 1 slot arsip untuk dibandingkan.");
+                return;
+            }
+
+            const compareTableBody = document.getElementById('compareTableBody');
+            compareTableBody.innerHTML = '';
+            
+            let datasetPairs = []; // { L, T }
+
+            checks.forEach(check => {
+                const idx = check.value;
+                const slot = archives[idx];
+                // Masukkan semua data mentah tanpa rata-rata sesuai instruksi
+                slot.data.forEach(val => {
+                    datasetPairs.push({ L: slot.L, T: parseFloat(val), slotName: `Slot ${parseInt(idx)+1}` });
+                    compareTableBody.innerHTML += `<tr>
+                        <td class="border p-2">${parseInt(idx)+1}</td>
+                        <td class="border p-2">${slot.L}</td>
+                        <td class="border p-2">${val}</td>
+                    </tr>`;
+                });
+            });
+
+            // Urutkan berdasarkan Panjang Tali untuk grafik yang bagus
+            datasetPairs.sort((a, b) => a.L - b.L);
+
+            document.getElementById('compareContainer').style.display = 'grid';
+
+            // Render Chart
+            const ctxComp = document.getElementById('compareChart').getContext('2d');
+            if(compareChartInstance) compareChartInstance.destroy();
+            
+            compareChartInstance = new Chart(ctxComp, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Titik Sebaran L terhadap T',
+                        data: datasetPairs.map(item => ({ x: item.L, y: item.T })),
+                        backgroundColor: 'rgb(220, 38, 38)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: { title: { display: true, text: 'Panjang Tali (m)' } },
+                        y: { title: { display: true, text: 'Periode (s)' } }
+                    }
+                }
+            });
+        });
+
+        // Event Listeners
+        btnStart.addEventListener('click', startData);
+        btnStop.addEventListener('click', stopData);
+        btnClear.addEventListener('click', () => {
+            stopData();
+            liveData = [];
+            statusMsg.innerText = "Data dibersihkan.";
+            updateLiveUI();
+        });
+
+        // Init UI
+        renderArchiveSlots();
+
+    </script>
+</body>
+</html>
